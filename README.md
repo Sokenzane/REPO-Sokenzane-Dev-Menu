@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Sokenzane/REPO-Sokenzane-Dev-Menu/main/icon.png" alt="" width="128" align="right">
+
 # Sokenzane Mods Dev Menu
 
 The dev / test menu hub for the **Sokenzane mods**. Press **F9** to see the dev menus of every Sokenzane mod you have installed, and jump from one to the other.
@@ -80,6 +82,8 @@ This mod was made with the help of generative AI. The code, the icon and this RE
 
 
 ## Source and license
+
+Download on Thunderstore: https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/
 
 Source code: https://github.com/Sokenzane/REPO-Sokenzane-Dev-Menu
 
