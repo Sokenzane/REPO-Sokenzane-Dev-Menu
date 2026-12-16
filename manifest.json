@@ -1,0 +1,9 @@
+{
+  "name": "Sokenzane_Mods_Dev_Menu",
+  "version_number": "1.1.0",
+  "website_url": "https://github.com/Sokenzane/REPO-Sokenzane-Dev-Menu",
+  "description": "Dev / test menu hub for the Sokenzane mods (Taxman Contracts, Cursed Valuables, Black Market and future ones): one key (F9) lists their dev menus and switches between them. For modders and testers.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100"
+  ]
+}

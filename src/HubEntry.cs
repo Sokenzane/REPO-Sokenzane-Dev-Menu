@@ -1,0 +1,82 @@
+using System;
+using System.Reflection;
+
+namespace DevHub
+{
+    /// <summary>
+    /// One mod's dev menu, reached through its public static "DevHubEntry" class. Every member is
+    /// read through reflection, so the mods never reference the hub and the hub never references them.
+    /// </summary>
+    internal sealed class HubEntry
+    {
+        public string Guid;
+        public string Title;
+        public string Version;
+
+        private PropertyInfo _key;
+        private PropertyInfo _enabled;
+        private PropertyInfo _open;
+
+        public bool Broken { get; private set; }
+
+        public static HubEntry TryCreate(string guid, string version, Type type)
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+            var open = type.GetProperty("Open", flags);
+            if (open == null || open.PropertyType != typeof(bool) || !open.CanRead || !open.CanWrite) return null;
+
+            var e = new HubEntry
+            {
+                Guid = guid,
+                Version = version,
+                _open = open,
+                _key = type.GetProperty("Key", flags),
+                _enabled = type.GetProperty("Enabled", flags),
+            };
+            if (e._key != null && e._key.PropertyType != typeof(string)) e._key = null;
+            if (e._enabled != null && e._enabled.PropertyType != typeof(bool)) e._enabled = null;
+
+            var title = type.GetProperty("Title", flags);
+            e.Title = title != null && title.PropertyType == typeof(string) ? title.GetValue(null) as string : null;
+            if (string.IsNullOrEmpty(e.Title)) e.Title = guid;
+            return e;
+        }
+
+        public string Key => Get(_key, (string)null);
+
+        /// <summary>Entries without an Enabled property are always enabled.</summary>
+        public bool Enabled
+        {
+            get => _enabled == null || Get(_enabled, false);
+            set { if (_enabled != null && _enabled.CanWrite) Set(_enabled, value); }
+        }
+
+        public bool CanEnable => _enabled != null && _enabled.CanWrite;
+
+        public bool Open
+        {
+            get => Get(_open, false);
+            set => Set(_open, value);
+        }
+
+        private T Get<T>(PropertyInfo p, T fallback)
+        {
+            if (p == null || Broken) return fallback;
+            try { return (T)p.GetValue(null); }
+            catch (Exception e) { MarkBroken(e); return fallback; }
+        }
+
+        private void Set(PropertyInfo p, object value)
+        {
+            if (p == null || Broken) return;
+            try { p.SetValue(null, value); }
+            catch (Exception e) { MarkBroken(e); }
+        }
+
+        private void MarkBroken(Exception e)
+        {
+            Broken = true;
+            Plugin.Log.LogWarning($"{Title}: its DevHubEntry stopped working and is hidden ({(e.InnerException ?? e).Message}).");
+        }
+    }
+}
