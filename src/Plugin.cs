@@ -1,0 +1,35 @@
+using BepInEx;
+using BepInEx.Logging;
+using UnityEngine;
+
+namespace DevHub
+{
+    [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
+    public class Plugin : BaseUnityPlugin
+    {
+        internal static Plugin Instance { get; private set; }
+        internal static ManualLogSource Log { get; private set; }
+
+        private void Awake()
+        {
+            Instance = this;
+            Log = Logger;
+            ModConfig.Bind(Config);
+
+            // Runs on its own persistent, hidden GameObject (BepInEx's manager can be destroyed on scene load).
+            var host = new GameObject("DevHub.Runtime");
+            host.hideFlags = HideFlags.HideAndDontSave;
+            DontDestroyOnLoad(host);
+            host.AddComponent<HubMenu>();
+
+            Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} loaded.");
+        }
+    }
+
+    internal static class PluginInfo
+    {
+        public const string Guid = "Sokenzane.DevHub";
+        public const string Name = "Sokenzane Mods Dev Menu";
+        public const string Version = "1.1.0";
+    }
+}
