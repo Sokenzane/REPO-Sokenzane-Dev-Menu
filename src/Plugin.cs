@@ -16,12 +16,15 @@ namespace DevHub
             Log = Logger;
             Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
+            Lang.LocalizeConfig(Config);
 
             // Runs on its own persistent, hidden GameObject (BepInEx's manager can be destroyed on scene load).
             var host = new GameObject("DevHub.Runtime");
             host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(host);
             host.AddComponent<HubMenu>();
+            host.AddComponent<TestTools>();
+            TestTools.Patch(new HarmonyLib.Harmony(PluginInfo.Guid));
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} loaded.");
         }

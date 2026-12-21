@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - French translation. New `Language` setting (Auto, English, French) in "1. General": Auto follows the game's language. Applied right away.
+- In French, the option names in REPOConfig and the option descriptions in the config file are translated too.
+- Test tools (Insert, also first in the hub list): god mode (no damage), can't die (take damage but never drop below 1 HP), fast regen (5 to 100 HP/s), untargetable (monsters don't see you, host or solo), infinite stamina, heal to full, and an on-screen damage meter (HP, DPS over 5 s, peak, total, biggest hit, last hits with their source). Local to you, all off after a restart. New `ToolsKey` setting in "2. Test tools".
 
 
 ## [1.1.0] - 2026-12-16

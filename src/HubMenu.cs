@@ -68,6 +68,8 @@ namespace DevHub
                 }
             }
             _entries.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
+            var tools = HubEntry.TryCreate(PluginInfo.Guid + ".tools", PluginInfo.Version, typeof(TestToolsEntry));
+            if (tools != null) _entries.Insert(0, tools);
             _wasOpen = new bool[_entries.Count];
             _selected = Mathf.Clamp(_selected, 0, Math.Max(0, _entries.Count - 1));
             Plugin.Log.LogInfo(_entries.Count == 0

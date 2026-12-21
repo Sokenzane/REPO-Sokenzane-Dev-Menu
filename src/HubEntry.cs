@@ -10,12 +10,13 @@ namespace DevHub
     internal sealed class HubEntry
     {
         public string Guid;
-        public string Title;
+        public string Title => (_title != null ? Get(_title, (string)null) : null) ?? Guid;
         public string Version;
 
         private PropertyInfo _key;
         private PropertyInfo _enabled;
         private PropertyInfo _open;
+        private PropertyInfo _title;
 
         public bool Broken { get; private set; }
 
@@ -37,8 +38,7 @@ namespace DevHub
             if (e._enabled != null && e._enabled.PropertyType != typeof(bool)) e._enabled = null;
 
             var title = type.GetProperty("Title", flags);
-            e.Title = title != null && title.PropertyType == typeof(string) ? title.GetValue(null) as string : null;
-            if (string.IsNullOrEmpty(e.Title)) e.Title = guid;
+            if (title != null && title.PropertyType == typeof(string)) e._title = title;
             return e;
         }
 
