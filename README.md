@@ -39,6 +39,10 @@ The hub only opens menus: what each menu can do (and whether it is host only) is
 
 Every key can be changed in each mod's config, or in game with [REPOConfig](https://thunderstore.io/c/repo/p/nickklmao/REPOConfig/), where keys appear as a selector. The hub warns you if a mod uses the same key as the hub.
 
+## Language
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away.
+
 ## Configuration
 
 `BepInEx/config/Sokenzane.DevHub.cfg` (the file keeps its old name) (all settings are personal):

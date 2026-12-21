@@ -127,7 +127,7 @@ namespace DevHub
             }
             catch (Exception e)
             {
-                SetStatus("Error: " + e.Message);
+                SetStatus(Lang.T("Error: ", "Erreur : ") + e.Message);
                 Plugin.Log.LogError($"Hub: {e}");
             }
 
@@ -174,7 +174,7 @@ namespace DevHub
             {
                 if (!e.CanEnable)
                 {
-                    SetStatus($"{e.Title}: its dev menu is turned off in its config.");
+                    SetStatus(Lang.T($"{e.Title}: its dev menu is turned off in its config.", $"{e.Title} : son menu dev est désactivé dans sa config."));
                     return;
                 }
                 e.Enabled = true;
@@ -213,28 +213,28 @@ namespace DevHub
                 // Small tab above the dev menus (they all start at 18% of the screen height).
                 var tab = new Rect(20f * s, Screen.height * 0.18f - 26f * s, 260f * s, 24f * s);
                 GUI.DrawTexture(tab, _bg);
-                GUI.Label(new Rect(tab.x + 10f * s, tab.y + 3f * s, tab.width - 20f * s, tab.height), $"{ModConfig.HubKey.Value}: Sokenzane dev menus", _hint);
+                GUI.Label(new Rect(tab.x + 10f * s, tab.y + 3f * s, tab.width - 20f * s, tab.height), Lang.T($"{ModConfig.HubKey.Value}: Sokenzane dev menus", $"{ModConfig.HubKey.Value} : menus dev Sokenzane"), _hint);
                 return;
             }
 
-            var lines = new List<(string text, GUIStyle style)> { ("SOKENZANE MODS DEV MENU", _title) };
+            var lines = new List<(string text, GUIStyle style)> { (Lang.T("SOKENZANE MODS DEV MENU", "MENU DEV DES MODS SOKENZANE"), _title) };
             if (_entries.Count == 0)
             {
-                lines.Add(("<color=#C9C9C9>No mod with a dev menu is installed.</color>", _text));
+                lines.Add((Lang.T("<color=#C9C9C9>No mod with a dev menu is installed.</color>", "<color=#C9C9C9>Aucun mod avec menu dev n'est installé.</color>"), _text));
             }
             else
             {
-                lines.Add(("<color=#C9C9C9>Pick a dev menu:</color>", _text));
+                lines.Add((Lang.T("<color=#C9C9C9>Pick a dev menu:</color>", "<color=#C9C9C9>Choisis un menu dev :</color>"), _text));
                 lines.Add(("", _text));
                 for (int i = 0; i < _entries.Count; i++)
                 {
                     var e = _entries[i];
                     string key = string.IsNullOrEmpty(e.Key) ? "" : $"  <color=#9A9A9A>[{e.Key}]</color>";
                     string state = !e.Enabled
-                        ? (e.CanEnable ? "  <color=#9A9A9A>off (Enter turns it on)</color>" : "  <color=#9A9A9A>off</color>")
+                        ? (e.CanEnable ? Lang.T("  <color=#9A9A9A>off (Enter turns it on)</color>", "  <color=#9A9A9A>désactivé (Entrée l'active)</color>") : Lang.T("  <color=#9A9A9A>off</color>", "  <color=#9A9A9A>désactivé</color>"))
                         : "";
                     string clash = !string.IsNullOrEmpty(e.Key) && string.Equals(e.Key, ModConfig.HubKey.Value, StringComparison.OrdinalIgnoreCase)
-                        ? "  <color=#FF9C8A>same key as the hub!</color>" : "";
+                        ? Lang.T("  <color=#FF9C8A>same key as the hub!</color>", "  <color=#FF9C8A>même touche que le hub !</color>") : "";
                     string label = $"{e.Title}{key}{state}{clash}";
                     lines.Add((i == _selected ? $"<color=#FFD24A>> {label}</color>" : $"   {label}", _text));
                 }
@@ -245,7 +245,7 @@ namespace DevHub
                 lines.Add(($"<color=#FF9C8A>{_status}</color>", _text));
             }
             lines.Add(("", _text));
-            lines.Add(($"<color=#9A9A9A>Up/Down: choose   Enter: open   {ModConfig.HubKey.Value}: close / back to the hub</color>", _text));
+            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: choose   Enter: open   {ModConfig.HubKey.Value}: close / back to the hub</color>", $"<color=#9A9A9A>Haut/Bas : choisir   Entrée : ouvrir   {ModConfig.HubKey.Value} : fermer / retour au hub</color>"), _text));
 
             float lineH = _text.fontSize * 1.4f;
             float width = 560f * s;

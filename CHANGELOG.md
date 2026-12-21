@@ -3,6 +3,12 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- French translation. New `Language` setting (Auto, English, French) in "1. General": Auto follows the game's language. Applied right away.
+
+
 ## [1.1.0] - 2026-12-16
 
 First public release, under a new name.

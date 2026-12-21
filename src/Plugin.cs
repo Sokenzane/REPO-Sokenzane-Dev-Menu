@@ -14,6 +14,7 @@ namespace DevHub
         {
             Instance = this;
             Log = Logger;
+            Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
 
             // Runs on its own persistent, hidden GameObject (BepInEx's manager can be destroyed on scene load).
@@ -30,6 +31,6 @@ namespace DevHub
     {
         public const string Guid = "Sokenzane.DevHub";
         public const string Name = "Sokenzane Mods Dev Menu";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
     }
 }
