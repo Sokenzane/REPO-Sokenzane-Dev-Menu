@@ -14,13 +14,17 @@ namespace DevHub
         {
             Instance = this;
             Log = Logger;
+            Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
+            Lang.LocalizeConfig(Config);
 
             // Runs on its own persistent, hidden GameObject (BepInEx's manager can be destroyed on scene load).
             var host = new GameObject("DevHub.Runtime");
             host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(host);
             host.AddComponent<HubMenu>();
+            host.AddComponent<TestTools>();
+            TestTools.Patch(new HarmonyLib.Harmony(PluginInfo.Guid));
 
             Log.LogInfo($"{PluginInfo.Name} {PluginInfo.Version} loaded.");
         }
@@ -30,6 +34,6 @@ namespace DevHub
     {
         public const string Guid = "Sokenzane.DevHub";
         public const string Name = "Sokenzane Mods Dev Menu";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
     }
 }

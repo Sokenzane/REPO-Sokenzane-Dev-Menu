@@ -27,6 +27,17 @@ Formerly called Dev Hub (not released under that name).
 
 The hub only opens menus: what each menu can do (and whether it is host only) is up to its mod. Nothing is sent over the network.
 
+## Test tools
+
+Press **Insert** (or pick **Test tools** at the top of the hub) for tools that make testing a mod easier. They only affect you, and everything is off again after a restart.
+
+- **God mode**: you take no damage at all.
+- **Can't die**: hits still land, but you never drop below 1 HP. Good for seeing how much a monster or a trap really hurts.
+- **Fast regen**: heals 5 to 100 HP per second (Left / Right to change).
+- **Untargetable**: monsters don't see you. Host or solo only.
+- **Infinite stamina** and **Heal to full**.
+- **Damage meter**: a small panel on the right with your HP, damage per second over the last 5 seconds, the peak, the total, the biggest hit and the last hits with what dealt them. It keeps counting in god mode. One line resets it.
+
 ## Default keys of the Sokenzane mods
 
 | Key | What |
@@ -36,8 +47,13 @@ The hub only opens menus: what each menu can do (and whether it is host only) is
 | F8 | Taxman Contracts board (show / hide) |
 | F9 | Sokenzane Mods Dev Menu |
 | F10 | Cursed Valuables dev menu |
+| Insert | Test tools (god mode, damage meter) |
 
 Every key can be changed in each mod's config, or in game with [REPOConfig](https://thunderstore.io/c/repo/p/nickklmao/REPOConfig/), where keys appear as a selector. The hub warns you if a mod uses the same key as the hub.
+
+## Language
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
 
 ## Configuration
 
@@ -49,6 +65,7 @@ Every key can be changed in each mod's config, or in game with [REPOConfig](http
 | `HubKey` | `F9` | Opens the hub, or goes back to it from a dev menu. |
 | `OneMenuAtATime` | `true` | Closes the other dev menus when one opens. |
 | `ShowHint` | `true` | Shows the small hub tab above an open dev menu. |
+| `ToolsKey` | `Insert` | Opens the test tools. |
 
 ## Adding a mod
 
