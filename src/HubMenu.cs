@@ -22,6 +22,7 @@ namespace DevHub
 
         private bool _open;
         private int _selected;
+        private HubEntry _pending; // picked with Enter, opened once the key is released
         private bool _anyMenuOpen;
         private string _status = "";
         private float _statusTimer;
@@ -30,7 +31,6 @@ namespace DevHub
         private string _keyRaw;
 
         private GUIStyle _text;
-        private GUIStyle _title;
         private GUIStyle _hint;
         private Texture2D _bg;
         private int _builtFor = -1;
@@ -45,6 +45,8 @@ namespace DevHub
             if (plugins.Count == _scannedPluginCount) return;
             _scannedPluginCount = plugins.Count;
 
+            RestoreDisabled(true);
+            _pending = null;
             _entries.Clear();
             foreach (var info in plugins.Values)
             {
@@ -54,7 +56,7 @@ namespace DevHub
                     var pluginType = info.Instance.GetType();
                     var type = pluginType.Assembly.GetType(pluginType.Namespace + "." + EntryTypeName, false);
                     if (type == null || !(type.IsAbstract && type.IsSealed)) continue; // must be a static class
-                    var entry = HubEntry.TryCreate(info.Metadata.GUID, info.Metadata.Version?.ToString(), type);
+                    var entry = HubEntry.TryCreate(info.Metadata.GUID, info.Metadata.Version?.ToString(), type, info.Instance.Config);
                     if (entry == null)
                     {
                         Plugin.Log.LogWarning($"{info.Metadata.Name} has a {EntryTypeName} class without a usable 'Open' property; skipped.");
@@ -83,8 +85,10 @@ namespace DevHub
 
         private void Update()
         {
+            RestoreDisabled(false);
             if (!ModConfig.Enabled.Value)
             {
+                _pending = null;
                 _open = false;
                 _anyMenuOpen = false;
                 return;
@@ -94,6 +98,7 @@ namespace DevHub
             {
                 Scan();
                 WatchMenus();
+                if (!_open) _pending = null;
 
                 var kb = Keyboard.current;
                 if (kb == null || !NoTextInput()) return;
@@ -106,6 +111,7 @@ namespace DevHub
 
                 if (kb[_key].wasPressedThisFrame)
                 {
+                    _pending = null;
                     if (_open) _open = false;
                     else
                     {
@@ -120,11 +126,21 @@ namespace DevHub
                     }
                 }
 
-                if (_open && _entries.Count > 0)
+                if (_pending != null)
+                {
+                    // The menu reads Enter by itself: opened on the same press, it would also run its first line.
+                    if (!EnterDown(kb))
+                    {
+                        var e = _pending;
+                        _pending = null;
+                        OpenEntry(e);
+                    }
+                }
+                else if (_open && _entries.Count > 0)
                 {
                     if (kb.upArrowKey.wasPressedThisFrame) _selected = (_selected + _entries.Count - 1) % _entries.Count;
                     if (kb.downArrowKey.wasPressedThisFrame) _selected = (_selected + 1) % _entries.Count;
-                    if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) OpenSelected();
+                    if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) _pending = _entries[_selected];
                 }
             }
             catch (Exception e)
@@ -135,6 +151,19 @@ namespace DevHub
 
             if (_statusTimer > 0f) _statusTimer -= Time.unscaledDeltaTime;
         }
+
+        private static bool EnterDown(Keyboard kb) =>
+            kb.enterKey.isPressed || kb.numpadEnterKey.isPressed ||
+            kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
+
+        /// <summary>Turns the menus the hub opened while they were off back off, once closed (or all of them).</summary>
+        private void RestoreDisabled(bool all)
+        {
+            foreach (var e in _entries)
+                if (e.EnabledByHub && (all || !e.Open)) e.TurnBackOff();
+        }
+
+        private void OnApplicationQuit() => RestoreDisabled(true);
 
         /// <summary>Keeps one menu on screen at a time, whichever way it was opened.</summary>
         private void WatchMenus()
@@ -169,9 +198,8 @@ namespace DevHub
             _anyMenuOpen = any;
         }
 
-        private void OpenSelected()
+        private void OpenEntry(HubEntry e)
         {
-            var e = _entries[_selected];
             if (!e.Enabled)
             {
                 if (!e.CanEnable)
@@ -179,8 +207,7 @@ namespace DevHub
                     SetStatus(Lang.T($"{e.Title}: its dev menu is turned off in its config.", $"{e.Title} : son menu dev est désactivé dans sa config."));
                     return;
                 }
-                e.Enabled = true;
-                Plugin.Log.LogInfo($"Turned on the {e.Title} dev menu (DevMenuEnabled).");
+                e.TurnOnWhileOpen();
             }
             foreach (var other in _entries) if (other != e && other.Open) other.Open = false;
             e.Open = true;
@@ -219,49 +246,23 @@ namespace DevHub
                 return;
             }
 
-            var lines = new List<(string text, GUIStyle style)> { (Lang.T("SOKENZANE MODS DEV MENU", "MENU DEV DES MODS SOKENZANE"), _title) };
-            if (_entries.Count == 0)
+            var rows = new List<DevPanel.Row>();
+            string clash = null;
+            foreach (var e in _entries)
             {
-                lines.Add((Lang.T("<color=#C9C9C9>No mod with a dev menu is installed.</color>", "<color=#C9C9C9>Aucun mod avec menu dev n'est installé.</color>"), _text));
+                bool sameKey = !string.IsNullOrEmpty(e.Key) && string.Equals(e.Key, ModConfig.HubKey.Value, StringComparison.OrdinalIgnoreCase);
+                if (sameKey) clash = Lang.T($"{e.Title} uses the same key as the hub ({e.Key}).", $"{e.Title} utilise la même touche que le hub ({e.Key}).");
+                // The key only works while the menu is on in its own settings.
+                rows.Add(DevPanel.Row.Text(e.Title, e.Enabled ? e.Key : null));
             }
-            else
-            {
-                lines.Add((Lang.T("<color=#C9C9C9>Pick a dev menu:</color>", "<color=#C9C9C9>Choisis un menu dev :</color>"), _text));
-                lines.Add(("", _text));
-                for (int i = 0; i < _entries.Count; i++)
-                {
-                    var e = _entries[i];
-                    string key = string.IsNullOrEmpty(e.Key) ? "" : $"  <color=#9A9A9A>[{e.Key}]</color>";
-                    string state = !e.Enabled
-                        ? (e.CanEnable ? Lang.T("  <color=#9A9A9A>off (Enter turns it on)</color>", "  <color=#9A9A9A>désactivé (Entrée l'active)</color>") : Lang.T("  <color=#9A9A9A>off</color>", "  <color=#9A9A9A>désactivé</color>"))
-                        : "";
-                    string clash = !string.IsNullOrEmpty(e.Key) && string.Equals(e.Key, ModConfig.HubKey.Value, StringComparison.OrdinalIgnoreCase)
-                        ? Lang.T("  <color=#FF9C8A>same key as the hub!</color>", "  <color=#FF9C8A>même touche que le hub !</color>") : "";
-                    string label = $"{e.Title}{key}{state}{clash}";
-                    lines.Add((i == _selected ? $"<color=#FFD24A>> {label}</color>" : $"   {label}", _text));
-                }
-            }
-            if (_statusTimer > 0f && !string.IsNullOrEmpty(_status))
-            {
-                lines.Add(("", _text));
-                lines.Add(($"<color=#FF9C8A>{_status}</color>", _text));
-            }
-            lines.Add(("", _text));
-            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: choose   Enter: open   {ModConfig.HubKey.Value}: close / back to the hub</color>", $"<color=#9A9A9A>Haut/Bas : choisir   Entrée : ouvrir   {ModConfig.HubKey.Value} : fermer / retour au hub</color>"), _text));
-
-            float lineH = _text.fontSize * 1.4f;
-            float width = 560f * s;
-            float height = 20f * s + lines.Count * lineH + 8f * s;
-            var rect = new Rect(20f * s, Screen.height * 0.18f, width, height);
-            GUI.DrawTexture(rect, _bg);
-
-            float y = rect.y + 10f * s;
-            foreach (var (text, style) in lines)
-            {
-                GUI.Label(new Rect(rect.x + 12f * s, y, width - 24f * s, lineH * 1.2f), text, style);
-                y += lineH;
-            }
+            string none = _entries.Count == 0 ? Lang.T("No mod with a dev menu is installed.", "Aucun mod avec menu dev n'est installé.") : null;
+            string key = ModConfig.HubKey.Value;
+            DevPanel.Draw(Lang.T("Sokenzane mods dev menu", "Menu dev des mods Sokenzane"), Accent, null, rows, _selected,
+                _statusTimer > 0f && !string.IsNullOrEmpty(_status) ? _status : none ?? clash, null, null,
+                Lang.T($"Up/Down: choose   Enter: open   {key}: close / back to the hub", $"Haut/Bas : choisir   Entrée : ouvrir   {key} : fermer / retour au hub"), 8);
         }
+
+        private static readonly Color Accent = new Color(.55f, .85f, 1f);
 
         private void BuildStyles()
         {
@@ -270,14 +271,12 @@ namespace DevHub
             float s = Screen.height / 1080f;
             _text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15 * s), richText = true, wordWrap = false, clipping = TextClipping.Clip };
             _text.normal.textColor = Color.white;
-            _title = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(18 * s), fontStyle = FontStyle.Bold };
-            _title.normal.textColor = new Color(0.55f, 0.85f, 1f);
             _hint = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(13 * s) };
-            _hint.normal.textColor = new Color(0.55f, 0.85f, 1f);
+            _hint.normal.textColor = Accent;
             if (_bg == null)
             {
                 _bg = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-                _bg.SetPixel(0, 0, new Color(0.04f, 0.04f, 0.08f, 0.82f));
+                _bg.SetPixel(0, 0, new Color(.055f, .06f, .075f, .94f));
                 _bg.Apply();
             }
         }

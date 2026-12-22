@@ -172,6 +172,7 @@ namespace DevHub
                 case Row.Meter: Meter = !Meter; break;
                 case Row.Reset: ResetMeter(); break;
             }
+            DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
         }
 
         float _visionCheck;
@@ -223,8 +224,6 @@ namespace DevHub
 
         // =====================================================================
 
-        static string OnOff(bool v) => v ? Lang.T("<color=#7CFF8A>ON</color>", "<color=#7CFF8A>OUI</color>") : Lang.T("<color=#9A9A9A>off</color>", "<color=#9A9A9A>non</color>");
-
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !ModConfig.Enabled.Value) return;
@@ -240,27 +239,40 @@ namespace DevHub
             bool host = SemiFunc.IsMasterClientOrSingleplayer();
             var rows = new[]
             {
-                Lang.T("God mode: no damage at all", "God mode : aucun dégât") + "   " + OnOff(God),
-                Lang.T("Can't die: take damage, never below 1 HP", "Immortel : prendre les dégâts, jamais sous 1 PV") + "   " + OnOff(CantDie),
-                Lang.T($"Fast regen: +{RegenRate} HP/s  (Left/Right)", $"Régén rapide : +{RegenRate} PV/s  (Gauche/Droite)") + "   " + OnOff(Regen),
-                Lang.T("Untargetable: monsters don't see you", "Inciblable : les monstres ne te voient pas") + "   " + OnOff(Untargetable)
-                    + (host ? "" : Lang.T("  <color=#FF9C8A>host only</color>", "  <color=#FF9C8A>hôte seulement</color>")),
-                Lang.T("Infinite stamina", "Endurance infinie") + "   " + OnOff(Stamina),
+                DevPanel.Row.Toggle(Lang.T("God mode: no damage at all", "God mode : aucun dégât"), God),
+                DevPanel.Row.Toggle(Lang.T("Can't die: take damage, never below 1 HP", "Immortel : prendre les dégâts, jamais sous 1 PV"), CantDie),
+                DevPanel.Row.Toggle(Lang.T($"Fast regen: +{RegenRate} HP/s  (Left/Right)", $"Régén rapide : +{RegenRate} PV/s  (Gauche/Droite)"), Regen),
+                DevPanel.Row.Toggle(Lang.T("Untargetable: monsters don't see you", "Inciblable : les monstres ne te voient pas")
+                    + (host ? "" : Lang.T("  (host only)", "  (hôte seulement)")), Untargetable),
+                DevPanel.Row.Toggle(Lang.T("Infinite stamina", "Endurance infinie"), Stamina),
                 Lang.T("Heal to full", "Soin complet"),
-                Lang.T("Damage meter on screen", "Compteur de dégâts à l'écran") + "   " + OnOff(Meter),
+                DevPanel.Row.Toggle(Lang.T("Damage meter on screen", "Compteur de dégâts à l'écran"), Meter),
                 Lang.T("Reset the damage meter", "Remettre le compteur à zéro"),
             };
-            var lines = new List<(string, GUIStyle)> { (Lang.T("TEST TOOLS", "OUTILS DE TEST"), _title) };
-            lines.Add((Lang.T("<color=#C9C9C9>For you only. Everything is off again after a restart.</color>",
-                "<color=#C9C9C9>Pour toi seulement. Tout se coupe au redémarrage du jeu.</color>"), _small));
-            lines.Add(("", _text));
-            for (int i = 0; i < rows.Length; i++)
-                lines.Add((i == _row ? $"<color=#FFD24A>> </color>{rows[i]}" : "   " + rows[i], _text));
-            lines.Add(("", _text));
-            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: choose   Enter: switch   {ModConfig.ToolsKey.Value}: close</color>",
-                $"<color=#9A9A9A>Haut/Bas : choisir   Entrée : changer   {ModConfig.ToolsKey.Value} : fermer</color>"), _small));
-            Panel(new Rect(20f * s, Screen.height * 0.18f, 600f * s, 0f), lines, s);
+            string key = ModConfig.ToolsKey.Value;
+            DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row, null, null,
+                new[] { Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
+                Lang.T($"Up/Down: choose   Enter: switch   {key}: close", $"Haut/Bas : choisir   Entrée : changer   {key} : fermer"));
         }
+
+        static readonly Color Accent = new Color(.55f, .85f, 1f);
+
+        static string Command(Row r)
+        {
+            switch (r)
+            {
+                case Row.God: return "God mode" + State(God);
+                case Row.CantDie: return Lang.T("Can't die", "Immortel") + State(CantDie);
+                case Row.Regen: return Lang.T("Fast regen", "Régén rapide") + State(Regen);
+                case Row.Untargetable: return Lang.T("Untargetable", "Inciblable") + State(Untargetable);
+                case Row.Stamina: return Lang.T("Infinite stamina", "Endurance infinie") + State(Stamina);
+                case Row.Heal: return Lang.T("Heal to full", "Soin complet");
+                case Row.Meter: return Lang.T("Damage meter", "Compteur de dégâts") + State(Meter);
+                default: return Lang.T("Reset the damage meter", "Remettre le compteur à zéro");
+            }
+        }
+
+        static string State(bool on) => on ? Lang.T("  ON", "  OUI") : Lang.T("  OFF", "  NON");
 
         void DrawMeter(float s)
         {
@@ -308,12 +320,12 @@ namespace DevHub
             _text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15 * s), richText = true, wordWrap = false, clipping = TextClipping.Clip };
             _text.normal.textColor = Color.white;
             _title = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(18 * s), fontStyle = FontStyle.Bold };
-            _title.normal.textColor = new Color(0.55f, 0.85f, 1f);
+            _title.normal.textColor = Accent;
             _small = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(13 * s) };
             if (_bg == null)
             {
                 _bg = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-                _bg.SetPixel(0, 0, new Color(0.04f, 0.04f, 0.08f, 0.82f));
+                _bg.SetPixel(0, 0, new Color(.055f, .06f, .075f, .94f));
                 _bg.Apply();
             }
         }

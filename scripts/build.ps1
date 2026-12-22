@@ -11,7 +11,7 @@ if (-not (Test-Path $profileDir)) { throw "r2modman profile not found: $profileD
 dotnet build (Join-Path $root "DevHub.csproj") -c $Configuration "-p:BepInExCoreDir=$profileDir\BepInEx\core"
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 
-$target = Join-Path $profileDir "BepInEx\plugins\Sokenzane-DevHub"
+$target = Join-Path $profileDir "BepInEx\plugins\Sokenzane-Sokenzane_Mods_Dev_Menu"
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 Copy-Item (Join-Path $root "bin\$Configuration\DevHub.dll") $target -Force
 Copy-Item (Join-Path $root "README.md"), (Join-Path $root "CHANGELOG.md"), (Join-Path $root "manifest.json"), (Join-Path $root "icon.png") $target -Force

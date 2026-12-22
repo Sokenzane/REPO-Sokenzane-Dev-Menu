@@ -19,9 +19,10 @@ Formerly called Dev Hub (not released under that name).
 
 ## How to use it
 
-- Press **F9**: the hub lists the dev menus it found, with each menu's own key.
-- **Up / Down** to choose, **Enter** to open that menu. If its dev menu is turned off in its config, Enter turns it on first (it writes `DevMenuEnabled = true` in that mod's settings).
+- Press **F9**: the hub lists the dev menus it found, with the key of those turned on in their mod's settings.
+- **Up / Down** to choose, **Enter** to open that menu. The menu opens when you let go of Enter. The mods' dev menus are off by default, so their keys don't clash with other mods: the hub still opens them, and they go back off when they close. Test effects that need the menu on (the Black Market beacon, for example) stop at that point. To keep a menu and its own key on, set `DevMenuEnabled = true` in that mod's settings.
 - In any dev menu, press **F9** again to come back to the hub, then pick another one. Press **F9** in the hub to close it.
+- The bottom of the hub and of each menu lists the last commands you used, whichever mod they came from.
 - Only one dev menu is shown at a time, even when you open them with their own keys.
 - While a dev menu is open, a small **"F9: Sokenzane dev menus"** tab sits above it as a reminder.
 

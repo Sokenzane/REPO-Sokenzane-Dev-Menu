@@ -3,6 +3,24 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-22
+
+### Added
+- A small history of the last commands used in the dev menus, all mods together: the last 8 in the hub, the last 4 in each menu. It is cleared when the game closes.
+
+### Changed
+- The hub and the test tools share one panel style with the mods' dev menus.
+- The hub shows a mod's own key only while that mod's dev menu is turned on in its settings.
+
+## [1.3.0] - 2026-12-22
+
+### Fixed
+- Opening a dev menu from the hub with Enter no longer runs the first line of that menu too. The menu now opens when you let go of Enter.
+
+### Changed
+- The hub no longer writes `DevMenuEnabled = true` in a mod's config. A dev menu that is off opens from the hub for that one time and goes back off when it closes, so its own key stays free for other mods. To keep a menu and its key on, set `DevMenuEnabled` in that mod's options.
+- Mods where the hub already turned the setting on keep it on: set `DevMenuEnabled` back to `false` there if you don't want the key.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
