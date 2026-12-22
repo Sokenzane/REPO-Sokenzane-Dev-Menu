@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-22
+
+### Added
+- Dummies in the test tools: 1 to 3 fake players that stand still, for testing alone what normally needs a team. The game counts them as living players, monsters can target them, and you can kill or revive them from the menu. Solo games only, inside a level.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

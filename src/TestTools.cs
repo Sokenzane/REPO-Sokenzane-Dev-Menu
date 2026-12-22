@@ -42,7 +42,7 @@ namespace DevHub
         Texture2D _bg;
         int _builtFor = -1;
 
-        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Count }
+        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Count }
 
         public static void Patch(Harmony h)
         {
@@ -151,6 +151,12 @@ namespace DevHub
                     if (kb.leftArrowKey.wasPressedThisFrame) _regenIndex = Mathf.Max(0, _regenIndex - 1);
                     if (kb.rightArrowKey.wasPressedThisFrame) _regenIndex = Mathf.Min(RegenRates.Length - 1, _regenIndex + 1);
                 }
+                if ((Row)_row == Row.Dummies && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
+                {
+                    int before = Dummies.Count;
+                    Dummies.SetCount(before + (kb.rightArrowKey.wasPressedThisFrame ? 1 : -1));
+                    if (Dummies.Count != before) DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Lang.T("Dummies: ", "Mannequins : ") + Dummies.Count);
+                }
                 if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Press((Row)_row);
             }
             catch (Exception e) { Plugin.Log.LogWarning("Test tools: " + e.Message); }
@@ -171,6 +177,9 @@ namespace DevHub
                     break;
                 case Row.Meter: Meter = !Meter; break;
                 case Row.Reset: ResetMeter(); break;
+                case Row.Dummies: if (Dummies.Gather() == 0) return; break;
+                case Row.KillDummy: if (!Dummies.KillNearest()) return; break;
+                case Row.ReviveDummies: if (Dummies.ReviveAll() == 0) return; break;
             }
             DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
         }
@@ -248,10 +257,17 @@ namespace DevHub
                 Lang.T("Heal to full", "Soin complet"),
                 DevPanel.Row.Toggle(Lang.T("Damage meter on screen", "Compteur de dégâts à l'écran"), Meter),
                 Lang.T("Reset the damage meter", "Remettre le compteur à zéro"),
+                DevPanel.Row.Choice(Lang.T("Dummies: fake players  (Enter: bring them here)", "Mannequins : faux joueurs  (Entrée : les ramener ici)"), Dummies.Count.ToString()),
+                Lang.T("Kill the nearest dummy", "Tuer le mannequin le plus proche"),
+                Lang.T("Revive the dead dummies", "Réanimer les mannequins morts"),
             };
+            int dummies = Dummies.Count, alive = Dummies.Alive;
             string key = ModConfig.ToolsKey.Value;
-            DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row, null, null,
-                new[] { Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
+            DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row,
+                _row >= (int)Row.Dummies ? Dummies.Blocked() : null, null,
+                new[] { dummies == 0 ? null : Lang.T($"Dummies: {alive} alive, {dummies - alive} dead. They go away at the end of the level.",
+                        $"Mannequins : {alive} en vie, {dummies - alive} mort(s). Ils partent à la fin du niveau."),
+                    Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
                 Lang.T($"Up/Down: choose   Enter: switch   {key}: close", $"Haut/Bas : choisir   Entrée : changer   {key} : fermer"));
         }
 
@@ -268,6 +284,9 @@ namespace DevHub
                 case Row.Stamina: return Lang.T("Infinite stamina", "Endurance infinie") + State(Stamina);
                 case Row.Heal: return Lang.T("Heal to full", "Soin complet");
                 case Row.Meter: return Lang.T("Damage meter", "Compteur de dégâts") + State(Meter);
+                case Row.Dummies: return Lang.T("Dummies brought here", "Mannequins ramenés ici");
+                case Row.KillDummy: return Lang.T("Kill a dummy", "Tuer un mannequin");
+                case Row.ReviveDummies: return Lang.T("Revive the dummies", "Réanimer les mannequins");
                 default: return Lang.T("Reset the damage meter", "Remettre le compteur à zéro");
             }
         }
