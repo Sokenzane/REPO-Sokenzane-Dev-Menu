@@ -3,6 +3,21 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-25
+
+### Added
+- Test monster in the test tools: a duck, a chef or a huntsman (small, medium, big) that stands still and never attacks. It has the real monster's health, weight and stun, so weapons, items and other mods treat it like any monster. It comes back 3 seconds after it dies. Solo games only, inside a level.
+
+## [1.5.2] - 2026-12-25
+
+### Fixed
+- Untargetable now also works on the monsters that don't hunt by sight. Some pick the nearest or a random player, or turn on whoever touches or grabs them, so they still came for you.
+- Turning it on during a chase makes the monster give up.
+- Your steps, landings and voice no longer call monsters while it is on. Guns, explosions and other loud objects still do.
+
+### Changed
+- New short description on the mod's page.
+
 ## [1.5.1] - 2026-12-23
 
 ### Changed

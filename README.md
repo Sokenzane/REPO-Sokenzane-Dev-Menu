@@ -4,7 +4,7 @@
 
 # Sokenzane Mods Dev Menu
 
-The dev / test menu hub for the **Sokenzane mods**. Press **F9** to see the dev menus of every Sokenzane mod you have installed, and jump from one to the other.
+Test any Sokenzane mod in seconds: press **F9** to open all their test menus from one list.
 
 It works with:
 
@@ -21,7 +21,7 @@ Formerly called Dev Hub (not released under that name).
 
 - Press **F9** to open the hub, and **F9** again to close it.
 - **Up / Down** to choose a dev menu, **Enter** to open it. **F9** brings you back to the hub.
-- Press **Insert** for the test tools: god mode, damage meter, dummies.
+- Press **Insert** for the test tools: god mode, damage meter, dummies, test monster.
 
 <details>
 <summary>More about the hub</summary>
@@ -45,10 +45,11 @@ Press **Insert** (or pick **Test tools** at the top of the hub) for tools that m
 - **God mode**: you take no damage at all.
 - **Can't die**: hits still land, but you never drop below 1 HP. Good for seeing how much a monster or a trap really hurts.
 - **Fast regen**: heals 5 to 100 HP per second (Left / Right to change).
-- **Untargetable**: monsters don't see you. Host or solo only.
+- **Untargetable**: monsters act as if you weren't there, even if you touch them, and a monster already after you gives up. Your steps and voice don't call them; guns, explosions and other loud objects still do. An attack aimed at something else can still hurt you: add god mode for that. Host or solo only.
 - **Infinite stamina** and **Heal to full**.
 - **Damage meter**: a small panel on the right with your HP, damage per second over the last 5 seconds, the peak, the total, the biggest hit and the last hits with what dealt them. It keeps counting in god mode. One line resets it.
 - **Dummies** (solo games only): adds 1 to 3 fake players next to you (Left / Right to change, Enter to bring them back to you). They stand still, but the game counts them as living players: monsters can go for them, they leave a head when they die, and the level goes on as long as one of you is alive. Two more lines kill the nearest one or revive the dead ones. The truck leaves without them, they are never saved, and they are gone at the end of the level.
+- **Test monster** (solo games only): puts a monster in front of you that stands still and never attacks. Left / Right picks a duck, a chef or a huntsman (small, medium, big), Enter brings it to you. It is the game's own monster, with its real health, weight and stun, so weapons, items and other mods treat it like any other. The menu shows its health, the last hit and how long it stays stunned. It comes back 3 seconds after it dies, and one more line removes it.
 
 </details>
 

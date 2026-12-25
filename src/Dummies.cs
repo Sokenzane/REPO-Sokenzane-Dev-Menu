@@ -36,11 +36,17 @@ namespace DevHub
         public static string Blocked()
         {
             if (!_ready) return Lang.T("Dummies: not compatible with this version of the game (see the log).", "Mannequins : pas compatibles avec cette version du jeu (voir le journal).");
+            return OutOfLevel();
+        }
+
+        /// <summary>Why nothing can be added to the game right now, or null. Shared with the test monster.</summary>
+        internal static string OutOfLevel()
+        {
             if (!GameManager.instance || !RunManager.instance || !LevelGenerator.Instance || !GameDirector.instance || !PlayerAvatar.instance)
-                return Lang.T("Dummies: start a level first.", "Mannequins : lance d'abord un niveau.");
-            if (SemiFunc.IsMultiplayer()) return Lang.T("Dummies: solo games only.", "Mannequins : en partie solo seulement.");
+                return Lang.T("Start a level first.", "Lance d'abord un niveau.");
+            if (SemiFunc.IsMultiplayer()) return Lang.T("Solo games only.", "En partie solo seulement.");
             if (!SemiFunc.RunIsLevel() || !LevelGenerator.Instance.Generated || GameDirector.instance.currentState != GameDirector.gameState.Main)
-                return Lang.T("Dummies: only inside a level.", "Mannequins : seulement dans un niveau.");
+                return Lang.T("Only inside a level.", "Seulement dans un niveau.");
             return null;
         }
 
@@ -185,7 +191,7 @@ namespace DevHub
         }
 
         /// <summary>A free spot on the floor around you, on the walkable area.</summary>
-        internal static Vector3 Place(int index)
+        internal static Vector3 Place(int index, float distance = 2f)
         {
             var center = Viewer();
             float yaw = Camera.main ? Camera.main.transform.eulerAngles.y : 0f;
@@ -194,7 +200,7 @@ namespace DevHub
             for (int i = 0; i < turns.Length; i++)
             {
                 var dir = Quaternion.Euler(0f, yaw + turns[(i + index) % turns.Length], 0f) * Vector3.forward;
-                if (!NavMesh.SamplePosition(center + dir * 2f, out var hit, .6f, NavMesh.AllAreas)) continue;
+                if (!NavMesh.SamplePosition(center + dir * distance, out var hit, .6f, NavMesh.AllAreas)) continue;
                 if (NavMesh.Raycast(center, hit.position, out _, NavMesh.AllAreas)) continue; // behind a wall
                 if (All.Any(a => a && !a.isDisabled && (a.transform.position - hit.position).sqrMagnitude < .8f)) continue;
                 return hit.position;
