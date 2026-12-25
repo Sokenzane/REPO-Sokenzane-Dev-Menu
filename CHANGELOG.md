@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-25
+
+### Added
+- Test monster in the test tools: a duck, a chef or a huntsman (small, medium, big) that stands still and never attacks. It has the real monster's health, weight and stun, so weapons, items and other mods treat it like any monster. It comes back 3 seconds after it dies. Solo games only, inside a level.
+
 ## [1.5.2] - 2026-12-25
 
 ### Fixed
