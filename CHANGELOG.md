@@ -3,6 +3,12 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-25
+
+### Added
+- Three commands on the level's monsters, in the test tools: kill the nearest one, empty the level, and fill it again with a new draw like the one made when a level starts. Killing also works for the host of a multiplayer game, the other two are for solo games.
+- The menu shows how many monsters the level has, and how many are out.
+
 ## [1.6.0] - 2026-12-25
 
 ### Added

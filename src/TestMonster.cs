@@ -119,6 +119,8 @@ namespace DevHub
             h.Patch(AccessTools.Method(typeof(EnemyHunter), nameof(EnemyHunter.UpdateState)), prefix: Own(nameof(HuntsmanPrefix)));
         }
 
+        /// <summary>True for the test monster, false for the level's own.</summary>
+        public static bool Owns(EnemyParent p) => _current && ReferenceEquals(p, _current.Parent);
         static bool Is(Enemy e) => _current && ReferenceEquals(e, _current.Parent.Enemy);
 
         /// <summary>The game picks a spawn point far from the players: ours comes back to its own spot.</summary>
