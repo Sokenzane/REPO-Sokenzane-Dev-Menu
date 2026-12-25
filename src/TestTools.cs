@@ -42,7 +42,7 @@ namespace DevHub
         Texture2D _bg;
         int _builtFor = -1;
 
-        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Count }
+        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Monster, RemoveMonster, Count }
 
         public static void Patch(Harmony h)
         {
@@ -157,6 +157,11 @@ namespace DevHub
                     Dummies.SetCount(before + (kb.rightArrowKey.wasPressedThisFrame ? 1 : -1));
                     if (Dummies.Count != before) DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Lang.T("Dummies: ", "Mannequins : ") + Dummies.Count);
                 }
+                if ((Row)_row == Row.Monster)
+                {
+                    if (kb.leftArrowKey.wasPressedThisFrame) TestMonster.Pick(-1);
+                    if (kb.rightArrowKey.wasPressedThisFrame) TestMonster.Pick(1);
+                }
                 if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Press((Row)_row);
             }
             catch (Exception e) { Plugin.Log.LogWarning("Test tools: " + e.Message); }
@@ -180,6 +185,8 @@ namespace DevHub
                 case Row.Dummies: if (Dummies.Gather() == 0) return; break;
                 case Row.KillDummy: if (!Dummies.KillNearest()) return; break;
                 case Row.ReviveDummies: if (Dummies.ReviveAll() == 0) return; break;
+                case Row.Monster: if (!TestMonster.Call()) return; break;
+                case Row.RemoveMonster: if (!TestMonster.Remove()) return; break;
             }
             DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
         }
@@ -258,13 +265,16 @@ namespace DevHub
                 DevPanel.Row.Choice(Lang.T("Dummies: fake players  (Enter: bring them here)", "Mannequins : faux joueurs  (Entrée : les ramener ici)"), Dummies.Count.ToString()),
                 Lang.T("Kill the nearest dummy", "Tuer le mannequin le plus proche"),
                 Lang.T("Revive the dead dummies", "Réanimer les mannequins morts"),
+                DevPanel.Row.Choice(Lang.T("Test monster: harmless, stands still  (Enter: bring it here)", "Monstre de test : inoffensif, immobile  (Entrée : le faire venir)"), TestMonster.Picked),
+                Lang.T("Remove the test monster", "Retirer le monstre de test"),
             };
             int dummies = Dummies.Count, alive = Dummies.Alive;
             string key = ModConfig.ToolsKey.Value;
             DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row,
-                _row >= (int)Row.Dummies ? Dummies.Blocked() : null, null,
+                _row >= (int)Row.Monster ? TestMonster.Blocked() : _row >= (int)Row.Dummies ? Dummies.Blocked() : null, null,
                 new[] { dummies == 0 ? null : Lang.T($"Dummies: {alive} alive, {dummies - alive} dead. They go away at the end of the level.",
                         $"Mannequins : {alive} en vie, {dummies - alive} mort(s). Ils partent à la fin du niveau."),
+                    TestMonster.Status(),
                     Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
                 Lang.T($"Up/Down: choose   Enter: switch   {key}: close", $"Haut/Bas : choisir   Entrée : changer   {key} : fermer"));
         }
@@ -285,6 +295,8 @@ namespace DevHub
                 case Row.Dummies: return Lang.T("Dummies brought here", "Mannequins ramenés ici");
                 case Row.KillDummy: return Lang.T("Kill a dummy", "Tuer un mannequin");
                 case Row.ReviveDummies: return Lang.T("Revive the dummies", "Réanimer les mannequins");
+                case Row.Monster: return Lang.T("Test monster: ", "Monstre de test : ") + TestMonster.Picked;
+                case Row.RemoveMonster: return Lang.T("Remove the test monster", "Retirer le monstre de test");
                 default: return Lang.T("Reset the damage meter", "Remettre le compteur à zéro");
             }
         }

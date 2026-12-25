@@ -21,7 +21,7 @@ Formerly called Dev Hub (not released under that name).
 
 - Press **F9** to open the hub, and **F9** again to close it.
 - **Up / Down** to choose a dev menu, **Enter** to open it. **F9** brings you back to the hub.
-- Press **Insert** for the test tools: god mode, damage meter, dummies.
+- Press **Insert** for the test tools: god mode, damage meter, dummies, test monster.
 
 <details>
 <summary>More about the hub</summary>
@@ -49,6 +49,7 @@ Press **Insert** (or pick **Test tools** at the top of the hub) for tools that m
 - **Infinite stamina** and **Heal to full**.
 - **Damage meter**: a small panel on the right with your HP, damage per second over the last 5 seconds, the peak, the total, the biggest hit and the last hits with what dealt them. It keeps counting in god mode. One line resets it.
 - **Dummies** (solo games only): adds 1 to 3 fake players next to you (Left / Right to change, Enter to bring them back to you). They stand still, but the game counts them as living players: monsters can go for them, they leave a head when they die, and the level goes on as long as one of you is alive. Two more lines kill the nearest one or revive the dead ones. The truck leaves without them, they are never saved, and they are gone at the end of the level.
+- **Test monster** (solo games only): puts a monster in front of you that stands still and never attacks. Left / Right picks a duck, a chef or a huntsman (small, medium, big), Enter brings it to you. It is the game's own monster, with its real health, weight and stun, so weapons, items and other mods treat it like any other. The menu shows its health, the last hit and how long it stays stunned. It comes back 3 seconds after it dies, and one more line removes it.
 
 </details>
 
