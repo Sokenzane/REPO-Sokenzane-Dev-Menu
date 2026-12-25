@@ -4,7 +4,7 @@
 
 # Sokenzane Mods Dev Menu
 
-The dev / test menu hub for the **Sokenzane mods**. Press **F9** to see the dev menus of every Sokenzane mod you have installed, and jump from one to the other.
+Test any Sokenzane mod in seconds: press **F9** to open all their test menus from one list.
 
 It works with:
 

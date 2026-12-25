@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Turning it on during a chase makes the monster give up.
 - Your steps, landings and voice no longer call monsters while it is on. Guns, explosions and other loud objects still do.
 
+### Changed
+- New short description on the mod's page.
+
 ## [1.5.1] - 2026-12-23
 
 ### Changed
