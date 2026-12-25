@@ -8,6 +8,8 @@ namespace DevHub
     public class Plugin : BaseUnityPlugin
     {
         internal static Plugin Instance { get; private set; }
+        /// <summary>Lives as long as the game: runs the coroutines.</summary>
+        internal static MonoBehaviour Host { get; private set; }
         internal static ManualLogSource Log { get; private set; }
 
         private void Awake()
@@ -23,7 +25,7 @@ namespace DevHub
             host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(host);
             host.AddComponent<HubMenu>();
-            host.AddComponent<TestTools>();
+            Host = host.AddComponent<TestTools>();
             var harmony = new HarmonyLib.Harmony(PluginInfo.Guid);
             TestTools.Patch(harmony);
             Dummies.Patch(harmony);
@@ -38,6 +40,6 @@ namespace DevHub
     {
         public const string Guid = "Sokenzane.DevHub";
         public const string Name = "Sokenzane Mods Dev Menu";
-        public const string Version = "1.6.0";
+        public const string Version = "1.7.0";
     }
 }

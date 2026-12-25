@@ -42,7 +42,7 @@ namespace DevHub
         Texture2D _bg;
         int _builtFor = -1;
 
-        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Monster, RemoveMonster, Count }
+        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Monster, RemoveMonster, KillNearest, ClearLevel, FillLevel, Count }
 
         public static void Patch(Harmony h)
         {
@@ -169,6 +169,7 @@ namespace DevHub
 
         void Press(Row r)
         {
+            string detail = null;
             switch (r)
             {
                 case Row.God: God = !God; break;
@@ -187,8 +188,14 @@ namespace DevHub
                 case Row.ReviveDummies: if (Dummies.ReviveAll() == 0) return; break;
                 case Row.Monster: if (!TestMonster.Call()) return; break;
                 case Row.RemoveMonster: if (!TestMonster.Remove()) return; break;
+                case Row.KillNearest:
+                    detail = LevelMonsters.KillNearest();
+                    if (detail == null) return;
+                    break;
+                case Row.ClearLevel: if (!LevelMonsters.Clear()) return; break;
+                case Row.FillLevel: if (!LevelMonsters.Fill()) return; break;
             }
-            DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
+            DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r) + (detail == null ? "" : " (" + detail + ")"));
         }
 
         void ApplyEffects()
@@ -267,16 +274,29 @@ namespace DevHub
                 Lang.T("Revive the dead dummies", "Réanimer les mannequins morts"),
                 DevPanel.Row.Choice(Lang.T("Test monster: harmless, stands still  (Enter: bring it here)", "Monstre de test : inoffensif, immobile  (Entrée : le faire venir)"), TestMonster.Picked),
                 Lang.T("Remove the test monster", "Retirer le monstre de test"),
+                Lang.T("Kill the nearest monster", "Tuer le monstre le plus proche"),
+                Lang.T("Empty the level of its monsters", "Vider le niveau de ses monstres"),
+                Lang.T("Fill the level again (new draw)", "Repeupler le niveau (nouveau tirage)"),
             };
             int dummies = Dummies.Count, alive = Dummies.Alive;
             string key = ModConfig.ToolsKey.Value;
             DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row,
-                _row >= (int)Row.Monster ? TestMonster.Blocked() : _row >= (int)Row.Dummies ? Dummies.Blocked() : null, null,
+                Warning((Row)_row), null,
                 new[] { dummies == 0 ? null : Lang.T($"Dummies: {alive} alive, {dummies - alive} dead. They go away at the end of the level.",
                         $"Mannequins : {alive} en vie, {dummies - alive} mort(s). Ils partent à la fin du niveau."),
                     TestMonster.Status(),
+                    LevelMonsters.Status(),
                     Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
                 Lang.T($"Up/Down: choose   Enter: switch   {key}: close", $"Haut/Bas : choisir   Entrée : changer   {key} : fermer"));
+        }
+
+        /// <summary>Why the chosen line can't work right now, or null.</summary>
+        static string Warning(Row r)
+        {
+            if (r >= Row.ClearLevel) return LevelMonsters.Blocked();
+            if (r == Row.KillNearest) return LevelMonsters.KillBlocked();
+            if (r >= Row.Monster) return TestMonster.Blocked();
+            return r >= Row.Dummies ? Dummies.Blocked() : null;
         }
 
         static readonly Color Accent = new Color(.55f, .85f, 1f);
@@ -297,6 +317,9 @@ namespace DevHub
                 case Row.ReviveDummies: return Lang.T("Revive the dummies", "Réanimer les mannequins");
                 case Row.Monster: return Lang.T("Test monster: ", "Monstre de test : ") + TestMonster.Picked;
                 case Row.RemoveMonster: return Lang.T("Remove the test monster", "Retirer le monstre de test");
+                case Row.KillNearest: return Lang.T("Kill the nearest monster", "Tuer le monstre le plus proche");
+                case Row.ClearLevel: return Lang.T("Empty the level", "Vider le niveau");
+                case Row.FillLevel: return Lang.T("Fill the level again", "Repeupler le niveau");
                 default: return Lang.T("Reset the damage meter", "Remettre le compteur à zéro");
             }
         }
