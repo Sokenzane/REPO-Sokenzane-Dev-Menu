@@ -40,6 +40,6 @@ namespace DevHub
     {
         public const string Guid = "Sokenzane.DevHub";
         public const string Name = "Sokenzane Mods Dev Menu";
-        public const string Version = "1.7.0";
+        public const string Version = "1.8.0";
     }
 }

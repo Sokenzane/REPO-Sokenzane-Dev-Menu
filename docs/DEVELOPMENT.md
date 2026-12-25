@@ -1,10 +1,14 @@
 # Dev Hub - development notes
 
 - Plugin GUID `Sokenzane.DevHub`, package `Sokenzane-DevHub`, assembly `DevHub.dll`, namespace `DevHub`.
-- `HubMenu` scans `BepInEx.Bootstrap.Chainloader.PluginInfos` (again whenever the plugin count changes). For each plugin it looks for `<plugin class namespace>.DevHubEntry`, a static class, and binds its `Title`, `Key`, `Enabled`, `Open` properties with reflection (`HubEntry`). No compile-time link either way, so every mod keeps working alone.
-- An entry whose properties throw is marked broken and dropped (logged once).
-- `WatchMenus` polls `Open` on every entry each frame: when one turns on, the hub closes and (with `OneMenuAtATime`) the other menus close.
-- Drawn with IMGUI, at the same place as the dev menus (x 20, y 18% of the screen), so the hub and a menu replace each other on screen.
+- `HubMenu` scans `BepInEx.Bootstrap.Chainloader.PluginInfos` (again whenever the plugin count changes). For each plugin it looks for `<plugin class namespace>.DevHubEntry`, a static class, and binds its properties with reflection (`HubEntry`). No compile-time link either way, so every mod keeps working alone.
+- `DevHubEntry` needs `Commands` or `Open`. All members: `Title`, `Key`, `Enabled`, `Open`, `Commands` (`IEnumerable<Dictionary<string, object>>`), `Info` (`IEnumerable<string>`), `Accent` (`Color`), and the method `bool GiveMoney(int thousands)` for a mod that must handle extra team money itself (Casino Heist, during a hand).
+- A command is a dictionary: `id`, `category` (strings), `label`, `run`, `value`, `blocked` (`Func<string>`), `change` (`Action<int>`), `on` (`Func<bool>`). Only `id`, `label` and one of `run` / `change` are needed. The Sokenzane mods build them with `DevCommand.Make` (same file in every mod) in `DevCommands.cs`.
+- The list of commands is read once per mod, the texts and states several times per second while the menu is open. An entry whose properties throw is marked broken (logged once).
+- `HubMenu` holds the pages and the keys, `HubView` draws, `Pins` and `History` keep the pinned and last commands, `ToolCommands` describes the General tools.
+- Two AppDomain values are shared with the mods: `Sokenzane.DevMenuOpen` (bool, missing without this mod) so they ignore the arrows and Enter while the menu is open, and `Sokenzane.DevMenuHistory`.
+- A mod with `Commands` never shows its own menu while this one is installed: `WatchMenus` sees `Open` turn on, turns it off and goes to its page. Mods with `Open` only keep their menu.
+- Drawn with IMGUI, fixed size, on the left of the screen.
 - Keys use `KeyChoices` (same list as the other Sokenzane mods), an `AcceptableValueList<string>` that REPOConfig renders as a selector.
 
 ## Build

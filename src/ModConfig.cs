@@ -14,14 +14,14 @@ namespace DevHub
         public static void Bind(ConfigFile cfg)
         {
             const string g = "1. General";
-            Enabled = cfg.Bind(g, "Enabled", true, "Turn the hub on or off.");
+            Enabled = cfg.Bind(g, "Enabled", true, "Turn the menu on or off.");
             HubKey = cfg.Bind(g, "HubKey", "F9",
-                KeyChoices.Describe("Key that opens the hub. Pressed while a dev menu is open, it goes back to the hub."));
+                KeyChoices.Describe("Key that opens and closes the menu."));
             OneMenuAtATime = cfg.Bind(g, "OneMenuAtATime", true,
-                "When a dev menu opens (from the hub or its own key), close the other ones so they never overlap.");
-            ShowHint = cfg.Bind(g, "ShowHint", true, "While a dev menu is open, show a small reminder of the hub key above it.");
+                "For mods with their own menu only: when one opens, close the other ones so they never overlap.");
+            ShowHint = cfg.Bind(g, "ShowHint", true, "For mods with their own menu only: show a small reminder of the F9 key above it.");
             ToolsKey = cfg.Bind("2. Test tools", "ToolsKey", "Insert",
-                KeyChoices.Describe("Key that opens the test tools (god mode, regen, damage meter...). They are also listed in the hub."));
+                KeyChoices.Describe("Key that opens the menu on the General tools page (god mode, monsters, money, damage meter...)."));
         }
     }
 }
