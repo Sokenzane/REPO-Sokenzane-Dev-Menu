@@ -169,7 +169,7 @@ namespace DevHub
                 case Row.God: God = !God; break;
                 case Row.CantDie: CantDie = !CantDie; break;
                 case Row.Regen: Regen = !Regen; break;
-                case Row.Untargetable: Untargetable = !Untargetable; SetNoVision(Untargetable); break;
+                case Row.Untargetable: Untargetable = !Untargetable; if (Untargetable) Unseen.Patch(); SetNoVision(Untargetable); break;
                 case Row.Stamina: Stamina = !Stamina; break;
                 case Row.Heal:
                     var h = PlayerAvatar.instance ? PlayerAvatar.instance.playerHealth : null;
@@ -183,8 +183,6 @@ namespace DevHub
             }
             DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
         }
-
-        float _visionCheck;
 
         void ApplyEffects()
         {
@@ -204,11 +202,11 @@ namespace DevHub
 
             if (Stamina && PlayerController.instance) PlayerController.instance.EnergyCurrent = PlayerController.instance.EnergyStart;
 
-            // The game rebuilds its list each level: put us back in it once a second.
-            if (Untargetable && Time.unscaledTime >= _visionCheck)
+            // The game rebuilds its list each level: make sure we are always in it.
+            if (Untargetable)
             {
-                _visionCheck = Time.unscaledTime + 1f;
                 SetNoVision(true);
+                Unseen.Hush(me);
             }
         }
 

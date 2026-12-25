@@ -3,6 +3,13 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.2] - 2026-12-25
+
+### Fixed
+- Untargetable now also works on the monsters that don't hunt by sight. Some pick the nearest or a random player, or turn on whoever touches or grabs them, so they still came for you.
+- Turning it on during a chase makes the monster give up.
+- Your steps, landings and voice no longer call monsters while it is on. Guns, explosions and other loud objects still do.
+
 ## [1.5.1] - 2026-12-23
 
 ### Changed
