@@ -39,12 +39,13 @@ namespace DevHub
             return OutOfLevel();
         }
 
-        /// <summary>Why nothing can be added to the game right now, or null. Shared with the test monster.</summary>
-        internal static string OutOfLevel()
+        /// <summary>Why nothing can be added to the game right now, or null. Shared with the monster commands.</summary>
+        internal static string OutOfLevel(bool solo = true)
         {
             if (!GameManager.instance || !RunManager.instance || !LevelGenerator.Instance || !GameDirector.instance || !PlayerAvatar.instance)
                 return Lang.T("Start a level first.", "Lance d'abord un niveau.");
-            if (SemiFunc.IsMultiplayer()) return Lang.T("Solo games only.", "En partie solo seulement.");
+            if (solo && SemiFunc.IsMultiplayer()) return Lang.T("Solo games only.", "En partie solo seulement.");
+            if (!SemiFunc.IsMasterClientOrSingleplayer()) return Lang.T("Host only.", "Hôte seulement.");
             if (!SemiFunc.RunIsLevel() || !LevelGenerator.Instance.Generated || GameDirector.instance.currentState != GameDirector.gameState.Main)
                 return Lang.T("Only inside a level.", "Seulement dans un niveau.");
             return null;
@@ -184,7 +185,7 @@ namespace DevHub
         }
 
         /// <summary>Where you are looking from: your body, or the spectator camera once you are dead.</summary>
-        static Vector3 Viewer()
+        internal static Vector3 Viewer()
         {
             var me = PlayerAvatar.instance;
             return me.isDisabled && Camera.main ? Camera.main.transform.position : me.transform.position;

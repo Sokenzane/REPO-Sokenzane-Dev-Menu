@@ -16,19 +16,19 @@ namespace DevHub
             ["DevMenuKey"] = "Touche du menu de test",
             ["Volume"] = "Volume",
             ["2. Test tools"] = "2. Outils de test",
-            ["HubKey"] = "Touche du hub",
+            ["HubKey"] = "Touche du menu",
             ["OneMenuAtATime"] = "Un seul menu à la fois",
             ["ShowHint"] = "Afficher le rappel",
-            ["ToolsKey"] = "Touche des outils de test",
+            ["ToolsKey"] = "Touche des outils généraux",
         };
 
         static readonly Dictionary<string, string> ConfigDescFr = new Dictionary<string, string>
         {
-            ["1. General|Enabled"] = "Active ou coupe le hub.",
-            ["1. General|HubKey"] = "Touche qui ouvre le hub. Appuyée dans un menu de dev, elle revient au hub.",
-            ["1. General|OneMenuAtATime"] = "Quand un menu de dev s'ouvre (depuis le hub ou sa propre touche), ferme les autres pour qu'ils ne se superposent jamais.",
-            ["1. General|ShowHint"] = "Quand un menu de dev est ouvert, affiche au-dessus un petit rappel de la touche du hub.",
-            ["2. Test tools|ToolsKey"] = "Touche qui ouvre les outils de test (god mode, régén, compteur de dégâts...). Ils sont aussi listés dans le hub.",
+            ["1. General|Enabled"] = "Active ou coupe le menu.",
+            ["1. General|HubKey"] = "Touche qui ouvre et ferme le menu.",
+            ["1. General|OneMenuAtATime"] = "Seulement pour les mods qui ont leur propre menu : quand l'un s'ouvre, ferme les autres pour qu'ils ne se superposent jamais.",
+            ["1. General|ShowHint"] = "Seulement pour les mods qui ont leur propre menu : affiche au-dessus un petit rappel de la touche F9.",
+            ["2. Test tools|ToolsKey"] = "Touche qui ouvre le menu sur la page des outils généraux (god mode, monstres, argent, compteur de dégâts...).",
         };
     }
 }

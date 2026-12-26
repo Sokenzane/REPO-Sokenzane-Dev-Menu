@@ -3,6 +3,26 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-26
+
+### Added
+- Reroll the shop items, in the General tools: replaces everything for sale with a new draw, without leaving the shop. Solo or host.
+
+## [1.8.0] - 2026-12-25
+
+### Added
+- One window for every test command, about 100 of them. Left and Right go from mod to mod, Backspace sorts them by category.
+- Right Shift pins a command. The Pinned page is kept from one game to the next.
+- A command that can't work right now is grey, and says why when you select it.
+- Three commands on the level's monsters: kill the nearest one, empty the level, and fill it again with a new draw like the one made when a level starts. Killing also works for the host of a multiplayer game, the other two are for solo games.
+- Two commands that work with any mod: give the team money, and win the level to go straight to the shop.
+- Mods can describe their commands in `DevHubEntry.Commands`. The page of this mod explains how.
+
+### Changed
+- The test tools are now the General tools page. Insert still opens them.
+- A command with a value asks for Enter first, then Left and Right change it.
+- A mod's own key opens this window on its page. Mods that don't describe their commands yet keep their own menu.
+
 ## [1.6.0] - 2026-12-25
 
 ### Added

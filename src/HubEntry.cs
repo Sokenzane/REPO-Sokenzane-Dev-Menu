@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
+using UnityEngine;
 
 namespace DevHub
 {
@@ -18,6 +20,10 @@ namespace DevHub
         private PropertyInfo _enabled;
         private PropertyInfo _open;
         private PropertyInfo _title;
+        private PropertyInfo _commands;
+        private PropertyInfo _info;
+        private PropertyInfo _accent;
+        private MethodInfo _giveMoney;
         private ConfigFile _config;
 
         public bool Broken { get; private set; }
@@ -26,7 +32,9 @@ namespace DevHub
         {
             const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
             var open = type.GetProperty("Open", flags);
-            if (open == null || open.PropertyType != typeof(bool) || !open.CanRead || !open.CanWrite) return null;
+            if (open != null && (open.PropertyType != typeof(bool) || !open.CanRead || !open.CanWrite)) open = null;
+            var commands = Typed<IEnumerable<Dictionary<string, object>>>(type.GetProperty("Commands", flags));
+            if (open == null && commands == null) return null;
 
             var e = new HubEntry
             {
@@ -34,6 +42,10 @@ namespace DevHub
                 Version = version,
                 _open = open,
                 _config = config,
+                _commands = commands,
+                _info = Typed<IEnumerable<string>>(type.GetProperty("Info", flags)),
+                _accent = Typed<Color>(type.GetProperty("Accent", flags)),
+                _giveMoney = type.GetMethod("GiveMoney", flags, null, new[] { typeof(int) }, null),
                 _key = type.GetProperty("Key", flags),
                 _enabled = type.GetProperty("Enabled", flags),
             };
@@ -43,6 +55,56 @@ namespace DevHub
             var title = type.GetProperty("Title", flags);
             if (title != null && title.PropertyType == typeof(string)) e._title = title;
             return e;
+        }
+
+        private static PropertyInfo Typed<T>(PropertyInfo p) => p != null && p.CanRead && typeof(T).IsAssignableFrom(p.PropertyType) ? p : null;
+
+        /// <summary>The mod describes its commands: they are lines of the menu. Otherwise the menu can only open the mod's own.</summary>
+        public bool HasCommands => _commands != null;
+        public Color Accent => Get(_accent, new Color(.55f, .85f, 1f));
+
+        private List<Command> _built;
+
+        /// <summary>The mod's lines. Empty while the mod is still starting.</summary>
+        public List<Command> Commands(Action<HubEntry> open)
+        {
+            if (_built != null) return _built;
+            if (!HasCommands) return _built = new List<Command> { new Command(this, () => open(this)) };
+            var list = new List<Command>();
+            try
+            {
+                var described = (IEnumerable<Dictionary<string, object>>)_commands.GetValue(null);
+                if (described == null) return list;
+                foreach (var one in described)
+                {
+                    try { list.Add(new Command(this, one)); }
+                    catch (Exception e) { Plugin.Log.LogWarning($"{Title}: a command is left out ({e.Message})."); }
+                }
+            }
+            catch (Exception e) { MarkBroken(e); }
+            return _built = list;
+        }
+
+        /// <summary>Live facts about the mod, shown under the list.</summary>
+        public List<string> Info()
+        {
+            var lines = new List<string>();
+            if (_info == null || Broken) return lines;
+            try
+            {
+                if (_info.GetValue(null) is IEnumerable<string> info)
+                    foreach (var line in info) if (!string.IsNullOrEmpty(line)) lines.Add(line);
+            }
+            catch (Exception e) { Plugin.Log.LogDebug($"{Title}: {e.Message}"); } // between two scenes
+            return lines;
+        }
+
+        /// <summary>True when the mod added the team money itself.</summary>
+        public bool TakesMoney(int thousands)
+        {
+            if (_giveMoney == null || Broken) return false;
+            try { return _giveMoney.Invoke(null, new object[] { thousands }) is bool taken && taken; }
+            catch (Exception e) { MarkBroken(e); return false; }
         }
 
         public string Key => Get(_key, (string)null);

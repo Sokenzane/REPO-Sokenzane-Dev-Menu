@@ -3,29 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace DevHub
 {
-    /// <summary>Listed in the hub like a mod's dev menu (see HubMenu.Scan).</summary>
-    public static class TestToolsEntry
-    {
-        public static string Title => Lang.T("Test tools (god mode, damage meter)", "Outils de test (god mode, compteur de dégâts)");
-        public static string Key => ModConfig.ToolsKey.Value;
-        public static bool Open { get => TestTools.MenuOpen; set => TestTools.MenuOpen = value; }
-    }
-
     /// <summary>
     /// Player test tools for the local player: god mode, can't die, fast regen, untargetable,
     /// infinite stamina, full heal and a damage meter. Nothing is saved: everything is off after a restart.
     /// </summary>
     internal sealed class TestTools : MonoBehaviour
     {
-        public static bool MenuOpen;
-        public static bool God, CantDie, Regen, Untargetable, Stamina, Meter;
-        static readonly int[] RegenRates = { 5, 10, 25, 50, 100 };
-        static int _regenIndex = 2;
-        static int RegenRate => RegenRates[_regenIndex];
+        public static bool God, CantDie, Untargetable, Stamina, Meter;
+        static readonly int[] RegenRates = { 0, 5, 10, 25, 50, 100 };
+        static int _regenIndex;
+        /// <summary>HP per second, 0 when off.</summary>
+        public static int RegenRate => RegenRates[_regenIndex];
+        public static void StepRegen(int step) => _regenIndex = Mathf.Clamp(_regenIndex + step, 0, RegenRates.Length - 1);
 
         // Damage meter (local player only).
         struct Hit { public float Time; public int Damage; public string Source; public bool Absorbed; }
@@ -34,15 +26,10 @@ namespace DevHub
         static float _peakDps, _since = -1f;
         const float DpsWindow = 5f;
 
-        int _row;
         float _regenAcc;
-        Key _key = Key.Insert;
-        string _keyRaw;
         GUIStyle _text, _title, _small;
         Texture2D _bg;
         int _builtFor = -1;
-
-        enum Row { God, CantDie, Regen, Untargetable, Stamina, Heal, Meter, Reset, Dummies, KillDummy, ReviveDummies, Monster, RemoveMonster, Count }
 
         public static void Patch(Harmony h)
         {
@@ -118,7 +105,7 @@ namespace DevHub
             return sum / DpsWindow;
         }
 
-        static void ResetMeter()
+        public static void ResetMeter()
         {
             Hits.Clear();
             _total = _absorbed = _biggest = _count = _savedDeaths = 0;
@@ -130,72 +117,22 @@ namespace DevHub
 
         void Update()
         {
-            try
-            {
-                ApplyEffects();
-                if (!ModConfig.Enabled.Value) { MenuOpen = false; return; }
-                var kb = Keyboard.current;
-                if (kb == null || !NoTextInput()) return;
-                if (_keyRaw != ModConfig.ToolsKey.Value)
-                {
-                    _keyRaw = ModConfig.ToolsKey.Value;
-                    _key = KeyChoices.Parse(_keyRaw, Key.Insert);
-                }
-                if (kb[_key].wasPressedThisFrame) MenuOpen = !MenuOpen;
-                if (!MenuOpen) return;
-                int n = (int)Row.Count;
-                if (kb.upArrowKey.wasPressedThisFrame) _row = (_row + n - 1) % n;
-                if (kb.downArrowKey.wasPressedThisFrame) _row = (_row + 1) % n;
-                if ((Row)_row == Row.Regen)
-                {
-                    if (kb.leftArrowKey.wasPressedThisFrame) _regenIndex = Mathf.Max(0, _regenIndex - 1);
-                    if (kb.rightArrowKey.wasPressedThisFrame) _regenIndex = Mathf.Min(RegenRates.Length - 1, _regenIndex + 1);
-                }
-                if ((Row)_row == Row.Dummies && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
-                {
-                    int before = Dummies.Count;
-                    Dummies.SetCount(before + (kb.rightArrowKey.wasPressedThisFrame ? 1 : -1));
-                    if (Dummies.Count != before) DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Lang.T("Dummies: ", "Mannequins : ") + Dummies.Count);
-                }
-                if ((Row)_row == Row.Monster)
-                {
-                    if (kb.leftArrowKey.wasPressedThisFrame) TestMonster.Pick(-1);
-                    if (kb.rightArrowKey.wasPressedThisFrame) TestMonster.Pick(1);
-                }
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Press((Row)_row);
-            }
+            try { ApplyEffects(); }
             catch (Exception e) { Plugin.Log.LogWarning("Test tools: " + e.Message); }
         }
 
-        void Press(Row r)
+        public static void ToggleUntargetable()
         {
-            switch (r)
-            {
-                case Row.God: God = !God; break;
-                case Row.CantDie: CantDie = !CantDie; break;
-                case Row.Regen: Regen = !Regen; break;
-                case Row.Untargetable: Untargetable = !Untargetable; if (Untargetable) Unseen.Patch(); SetNoVision(Untargetable); break;
-                case Row.Stamina: Stamina = !Stamina; break;
-                case Row.Heal:
-                    var h = PlayerAvatar.instance ? PlayerAvatar.instance.playerHealth : null;
-                    if (h) h.Heal(h.maxHealth, true);
-                    break;
-                case Row.Meter: Meter = !Meter; break;
-                case Row.Reset: ResetMeter(); break;
-                case Row.Dummies: if (Dummies.Gather() == 0) return; break;
-                case Row.KillDummy: if (!Dummies.KillNearest()) return; break;
-                case Row.ReviveDummies: if (Dummies.ReviveAll() == 0) return; break;
-                case Row.Monster: if (!TestMonster.Call()) return; break;
-                case Row.RemoveMonster: if (!TestMonster.Remove()) return; break;
-            }
-            DevPanel.Remember(Lang.T("Test tools", "Outils de test"), Command(r));
+            Untargetable = !Untargetable;
+            if (Untargetable) Unseen.Patch();
+            SetNoVision(Untargetable);
         }
 
         void ApplyEffects()
         {
             var me = PlayerAvatar.instance;
             if (!me) return;
-            if (Regen && me.playerHealth && !me.deadSet && me.playerHealth.health < me.playerHealth.maxHealth)
+            if (RegenRate > 0 && me.playerHealth && !me.deadSet && me.playerHealth.health < me.playerHealth.maxHealth)
             {
                 _regenAcc += RegenRate * Time.deltaTime;
                 if (_regenAcc >= 5f || (_regenAcc >= 1f && me.playerHealth.health + (int)_regenAcc >= me.playerHealth.maxHealth))
@@ -230,78 +167,17 @@ namespace DevHub
             catch { }
         }
 
-        static bool NoTextInput()
-        {
-            try { return SemiFunc.NoTextInputsActive(); }
-            catch { return true; }
-        }
-
         // =====================================================================
 
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !ModConfig.Enabled.Value) return;
-            if (!MenuOpen && !Meter) return;
+            if (!Meter) return;
             BuildStyles();
-            float s = Screen.height / 1080f;
-            if (MenuOpen) DrawMenu(s);
-            if (Meter) DrawMeter(s);
-        }
-
-        void DrawMenu(float s)
-        {
-            bool host = SemiFunc.IsMasterClientOrSingleplayer();
-            var rows = new[]
-            {
-                DevPanel.Row.Toggle(Lang.T("God mode: no damage at all", "God mode : aucun dégât"), God),
-                DevPanel.Row.Toggle(Lang.T("Can't die: take damage, never below 1 HP", "Immortel : prendre les dégâts, jamais sous 1 PV"), CantDie),
-                DevPanel.Row.Toggle(Lang.T($"Fast regen: +{RegenRate} HP/s  (Left/Right)", $"Régén rapide : +{RegenRate} PV/s  (Gauche/Droite)"), Regen),
-                DevPanel.Row.Toggle(Lang.T("Untargetable: monsters don't see you", "Inciblable : les monstres ne te voient pas")
-                    + (host ? "" : Lang.T("  (host only)", "  (hôte seulement)")), Untargetable),
-                DevPanel.Row.Toggle(Lang.T("Infinite stamina", "Endurance infinie"), Stamina),
-                Lang.T("Heal to full", "Soin complet"),
-                DevPanel.Row.Toggle(Lang.T("Damage meter on screen", "Compteur de dégâts à l'écran"), Meter),
-                Lang.T("Reset the damage meter", "Remettre le compteur à zéro"),
-                DevPanel.Row.Choice(Lang.T("Dummies: fake players  (Enter: bring them here)", "Mannequins : faux joueurs  (Entrée : les ramener ici)"), Dummies.Count.ToString()),
-                Lang.T("Kill the nearest dummy", "Tuer le mannequin le plus proche"),
-                Lang.T("Revive the dead dummies", "Réanimer les mannequins morts"),
-                DevPanel.Row.Choice(Lang.T("Test monster: harmless, stands still  (Enter: bring it here)", "Monstre de test : inoffensif, immobile  (Entrée : le faire venir)"), TestMonster.Picked),
-                Lang.T("Remove the test monster", "Retirer le monstre de test"),
-            };
-            int dummies = Dummies.Count, alive = Dummies.Alive;
-            string key = ModConfig.ToolsKey.Value;
-            DevPanel.Draw(Lang.T("Test tools", "Outils de test"), Accent, null, rows, _row,
-                _row >= (int)Row.Monster ? TestMonster.Blocked() : _row >= (int)Row.Dummies ? Dummies.Blocked() : null, null,
-                new[] { dummies == 0 ? null : Lang.T($"Dummies: {alive} alive, {dummies - alive} dead. They go away at the end of the level.",
-                        $"Mannequins : {alive} en vie, {dummies - alive} mort(s). Ils partent à la fin du niveau."),
-                    TestMonster.Status(),
-                    Lang.T("For you only. Everything is off again after a restart.", "Pour toi seulement. Tout se coupe au redémarrage du jeu.") },
-                Lang.T($"Up/Down: choose   Enter: switch   {key}: close", $"Haut/Bas : choisir   Entrée : changer   {key} : fermer"));
+            DrawMeter(Screen.height / 1080f);
         }
 
         static readonly Color Accent = new Color(.55f, .85f, 1f);
-
-        static string Command(Row r)
-        {
-            switch (r)
-            {
-                case Row.God: return "God mode" + State(God);
-                case Row.CantDie: return Lang.T("Can't die", "Immortel") + State(CantDie);
-                case Row.Regen: return Lang.T("Fast regen", "Régén rapide") + State(Regen);
-                case Row.Untargetable: return Lang.T("Untargetable", "Inciblable") + State(Untargetable);
-                case Row.Stamina: return Lang.T("Infinite stamina", "Endurance infinie") + State(Stamina);
-                case Row.Heal: return Lang.T("Heal to full", "Soin complet");
-                case Row.Meter: return Lang.T("Damage meter", "Compteur de dégâts") + State(Meter);
-                case Row.Dummies: return Lang.T("Dummies brought here", "Mannequins ramenés ici");
-                case Row.KillDummy: return Lang.T("Kill a dummy", "Tuer un mannequin");
-                case Row.ReviveDummies: return Lang.T("Revive the dummies", "Réanimer les mannequins");
-                case Row.Monster: return Lang.T("Test monster: ", "Monstre de test : ") + TestMonster.Picked;
-                case Row.RemoveMonster: return Lang.T("Remove the test monster", "Retirer le monstre de test");
-                default: return Lang.T("Reset the damage meter", "Remettre le compteur à zéro");
-            }
-        }
-
-        static string State(bool on) => on ? Lang.T("  ON", "  OUI") : Lang.T("  OFF", "  NON");
 
         void DrawMeter(float s)
         {
