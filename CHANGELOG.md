@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-26
+
+### Added
+- Reroll the shop items, in the General tools: replaces everything for sale with a new draw, without leaving the shop. Solo or host.
+
 ## [1.8.0] - 2026-12-25
 
 ### Added

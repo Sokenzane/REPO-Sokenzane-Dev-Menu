@@ -47,6 +47,9 @@ namespace DevHub
                 yield return Make("fill-level", "monsters", "Fill the level again (new draw)", "Repeupler le niveau (nouveau tirage)",
                     () => Done(LevelMonsters.Fill(), "Not possible right now.", "Impossible pour le moment."), blocked: LevelMonsters.Blocked);
 
+                yield return Make("shop-reroll", "items", "Reroll the shop items", "Retirer au sort les objets du magasin",
+                    () => Done(ShopItems.Reroll(), "Not possible right now.", "Impossible pour le moment."), blocked: ShopItems.Blocked);
+
                 yield return Make("money", "money", "Give the team money", "Donner de l'argent à l'équipe", GiveMoney,
                     () => Lang.T($"${Amounts[_amount]}K", $"{Amounts[_amount]}K $"), step => _amount = (_amount + step + Amounts.Length) % Amounts.Length, null, NoRun);
                 yield return Make("win", "moves", "Win the level, go to the shop", "Gagner le niveau, aller au magasin", GoToShop,
@@ -67,6 +70,7 @@ namespace DevHub
                     $"Mannequins : {alive} en vie, {dummies - alive} mort(s). Ils partent à la fin du niveau.");
                 yield return TestMonster.Status();
                 yield return LevelMonsters.Status();
+                yield return ShopItems.Status();
                 yield return Lang.T("Switches are for you only, and off again after a restart.", "Les options sont pour toi seulement, et se coupent au redémarrage du jeu.");
             }
         }
