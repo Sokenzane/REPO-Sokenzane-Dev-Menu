@@ -1,5 +1,7 @@
 # Dev Hub - development notes
 
+[Flight](#flight) · [Build](#build)
+
 - Plugin GUID `Sokenzane.DevHub`, package `Sokenzane-DevHub`, assembly `DevHub.dll`, namespace `DevHub`.
 - `HubMenu` scans `BepInEx.Bootstrap.Chainloader.PluginInfos` (again whenever the plugin count changes). For each plugin it looks for `<plugin class namespace>.DevHubEntry`, a static class, and binds its properties with reflection (`HubEntry`). No compile-time link either way, so every mod keeps working alone.
 - `DevHubEntry` needs `Commands` or `Open`. All members: `Title`, `Key`, `Enabled`, `Open`, `Commands` (`IEnumerable<Dictionary<string, object>>`), `Info` (`IEnumerable<string>`), `Accent` (`Color`), and the method `bool GiveMoney(int thousands)` for a mod that must handle extra team money itself (Casino Heist, during a hand).
@@ -11,6 +13,10 @@
 - A mod with `Commands` never shows its own menu while this one is installed: `WatchMenus` sees `Open` turn on, turns it off and goes to its page. Mods with `Open` only keep their menu.
 - Drawn with IMGUI, fixed size, on the left of the screen.
 - Keys use `KeyChoices` (same list as the other Sokenzane mods), an `AcceptableValueList<string>` that REPOConfig renders as a selector.
+
+## Flight
+
+`Ghost.cs` pauses Update and FixedUpdate on the local controller during flight. Ghost requires host authority for pit handling. It checks room volumes, floor support and capsule clearance on entry and exit. Free camera uses the game's timed camera and input overrides. Check both modes with a remapped keyboard and a gamepad, then test exits over a pit, at height, on tumble and during a level change.
 
 ## Build
 

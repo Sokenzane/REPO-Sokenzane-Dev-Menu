@@ -27,9 +27,9 @@ namespace DevHub
         const float DpsWindow = 5f;
 
         float _regenAcc;
-        GUIStyle _text, _title, _small;
-        Texture2D _bg;
-        int _builtFor = -1;
+        static GUIStyle _text, _title, _small;
+        static Texture2D _bg;
+        static int _builtFor = -1;
 
         public static void Patch(Harmony h)
         {
@@ -217,7 +217,19 @@ namespace DevHub
             }
         }
 
-        void BuildStyles()
+        internal static void FlightPanel(GUIContent content)
+        {
+            BuildStyles();
+            float s = Screen.height / 1080f;
+            float width = Mathf.Min(Screen.width, _text.CalcSize(content).x + 24f * s);
+            var panel = new Rect((Screen.width - width) / 2f, 10f * s, width, 36f * s);
+            GUI.DrawTexture(panel, _bg);
+            panel.x += 12f * s;
+            panel.y += 6f * s;
+            GUI.Label(panel, content, _text);
+        }
+
+        static void BuildStyles()
         {
             if (_text != null && _builtFor == Screen.height) return;
             _builtFor = Screen.height;

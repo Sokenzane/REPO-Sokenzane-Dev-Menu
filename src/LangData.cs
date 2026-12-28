@@ -19,11 +19,13 @@ namespace DevHub
             ["HubKey"] = "Touche du menu",
             ["OneMenuAtATime"] = "Un seul menu à la fois",
             ["ShowHint"] = "Afficher le rappel",
+            ["GhostKey"] = "Touche du mode fantôme",
             ["ToolsKey"] = "Touche des outils généraux",
         };
 
         static readonly Dictionary<string, string> ConfigDescFr = new Dictionary<string, string>
         {
+            ["2. Test tools|GhostKey"] = "Touche qui active ou coupe le vol en mode fantôme sans ouvrir le menu.",
             ["1. General|Enabled"] = "Active ou coupe le menu.",
             ["1. General|HubKey"] = "Touche qui ouvre et ferme le menu.",
             ["1. General|OneMenuAtATime"] = "Seulement pour les mods qui ont leur propre menu : quand l'un s'ouvre, ferme les autres pour qu'ils ne se superposent jamais.",

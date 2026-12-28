@@ -4,6 +4,8 @@
 
 # Sokenzane Mods Dev Menu
 
+[How to use it](#how-to-use-it) · [Default keys](#default-keys-of-the-sokenzane-mods) · [Installation](#installation) · [Configuration](#configuration) · [For modders](#for-modders) · [Source and license](#source-and-license)
+
 Test any Sokenzane mod in seconds: press **F9** to open all their test menus from one list.
 
 About 100 commands in one window, sorted by mod or by category. It works with every Sokenzane mod:
@@ -42,6 +44,9 @@ None of them is a dependency: each mod also works without this one, with its own
 
 Press **Insert**, or go to the **General tools** page. Switches are off again after a restart.
 
+- **Ghost** (F2, solo or host): stand on clear ground, then fly through walls and floors. You can still grab and use items. Switch it off to land below you or nearby. If there is no safe floor, you go back to your last safe spot.
+- **Free camera**: fly the camera while your body stays put. Switch it off in the menu to return. Use one mode at a time.
+- **Flying speed**: choose 3, 6, 12 or 24 m/s for both modes. Move where you look, hold Jump to go up, Crouch to go down and Sprint for double speed. Let go to hover.
 - **God mode**: you take no damage at all.
 - **Can't die**: hits still land, but you never drop below 1 HP. Good for seeing how much a monster or a trap really hurts.
 - **Fast regen**: heals 5 to 100 HP per second.
@@ -61,6 +66,7 @@ Press **Insert**, or go to the **General tools** page. Switches are off again af
 
 | Key | What |
 |---|---|
+| F2 | Ghost on / off (solo or host) |
 | F6 | Taxman Contracts dev menu |
 | F7 | Black Market dev menu |
 | F8 | Taxman Contracts board (show / hide) |
@@ -87,6 +93,7 @@ Settings live in `BepInEx/config/Sokenzane.DevHub.cfg` (the file keeps its old n
 | `HubKey` | `F9` | Opens and closes the menu. |
 | `OneMenuAtATime` | `true` | For mods with their own menu only: closes the other menus when one opens. |
 | `ShowHint` | `true` | For mods with their own menu only: shows a small reminder of the F9 key above it. |
+| `GhostKey` | `F2` | Turns ghost on or off while playing, outside menus and chat. |
 | `ToolsKey` | `Insert` | Opens the menu on the General tools page. |
 
 Pinned commands are saved in `BepInEx/config/Sokenzane.DevHub.pins.txt`.
@@ -148,7 +155,7 @@ The list of plugins is read through BepInEx when the game starts and again whene
 
 ## AI disclosure
 
-This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
+This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model. The ghost and the free camera were made with **GPT-6.3 Astra**, OpenAI's model, run through Codex. Both followed Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
 
 ## Source and license
 

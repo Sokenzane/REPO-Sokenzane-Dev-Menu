@@ -28,6 +28,7 @@ namespace DevHub
             Host = host.AddComponent<TestTools>();
             var harmony = new HarmonyLib.Harmony(PluginInfo.Guid);
             TestTools.Patch(harmony);
+            Ghost.Init(host, harmony);
             Dummies.Patch(harmony);
             TestMonster.Patch(harmony);
             ShopItems.Patch(harmony);
@@ -41,6 +42,6 @@ namespace DevHub
     {
         public const string Guid = "Sokenzane.DevHub";
         public const string Name = "Sokenzane Mods Dev Menu";
-        public const string Version = "1.9.0";
+        public const string Version = "1.10.0";
     }
 }

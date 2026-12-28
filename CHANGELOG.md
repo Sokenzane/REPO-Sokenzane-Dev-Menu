@@ -1,7 +1,15 @@
 # Changelog
 
+[1.10.0](#1100---2026-12-28) · [1.9.0](#190---2026-12-26) · [1.8.0](#180---2026-12-25) · [1.6.0](#160---2026-12-25) · [1.5.2](#152---2026-12-25) · [1.5.1](#151---2026-12-23) · [1.5.0](#150---2026-12-22) · [1.4.0](#140---2026-12-22) · [1.3.0](#130---2026-12-22) · [1.2.0](#120---2026-12-21) · [1.1.0](#110---2026-12-16) · [1.0.0](#100---2026-12-15)
+
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.10.0] - 2026-12-28
+
+### Added
+- Ghost flight through walls for solo players and hosts. Press F2 or use General tools. Change the key with `GhostKey`.
+- Free camera and a shared flying speed in General tools. Both modes show the controls on screen.
 
 ## [1.9.0] - 2026-12-26
 
