@@ -29,6 +29,7 @@ namespace DevHub
         private int _scannedPluginCount = -1;
 
         private bool _open;
+        internal static bool IsOpen => _instance && _instance._open;
         private HubEntry _pending;      // an older mod's own menu, opened once Enter is released
         private bool _anyMenuOpen;      // an older mod's own menu is on screen
         private string _status = "";

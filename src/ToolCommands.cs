@@ -52,6 +52,12 @@ namespace DevHub
 
                 yield return Make("money", "money", "Give the team money", "Donner de l'argent à l'équipe", GiveMoney,
                     () => Lang.T($"${Amounts[_amount]}K", $"{Amounts[_amount]}K $"), step => _amount = (_amount + step + Amounts.Length) % Amounts.Length, null, NoRun);
+                yield return Switch("ghost", "moves", "Ghost: fly through walls", "Fantôme : voler à travers les murs",
+                    () => Ghost.Flying, () => Ghost.Toggle(false), () => Ghost.Blocked(false));
+                yield return Make("ghost-speed", "moves", "Flying speed", "Vitesse de vol", null,
+                    () => Ghost.Speed, Ghost.Step);
+                yield return Switch("freecam", "moves", "Free camera: the body stays here", "Caméra libre : le corps reste sur place",
+                    () => Ghost.Detached, () => Ghost.Toggle(true), () => Ghost.Blocked(true));
                 yield return Make("win", "moves", "Win the level, go to the shop", "Gagner le niveau, aller au magasin", GoToShop,
                     blocked: () => NoRun() ?? (SemiFunc.RunIsShop() ? Lang.T("Already in the shop.", "Déjà au magasin.")
                         : SemiFunc.RunIsLevel() || SemiFunc.RunIsLobby() ? null : Lang.T("Only from a level or the truck.", "Seulement depuis un niveau ou le camion.")));
